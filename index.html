@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeadPulse AI | Business Automation</title>
+    <!-- Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Gmail SMTP Bridge (SMTPJS) -->
+    <script src="https://smtpjs.com/v3/smtp.js"></script>
+    <style>
+        :root {
+            /* Professional Dark Blue Palette */
+            --primary-blue: #3b82f6;
+            --primary-blue-hover: #2563eb;
+            --deep-navy: #0f172a;
+            --sidebar-bg: #1e293b;
+            --card-glass: rgba(30, 41, 59, 0.7);
+            --card-border: rgba(255, 255, 255, 0.05);
+            --text-main: #f8fafc;
+            --text-secondary: #94a3b8;
+            --bg-site: #0b1120;
+            --secondary-teal: #2dd4bf;
+            --secondary-indigo: #818cf8;
+            
+            --shadow-soft: 0 4px 20px -1px rgba(0, 0, 0, 0.3);
+            --shadow-float: 0 12px 40px -4px rgba(0, 0, 0, 0.5);
+            --radius-xl: 20px;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-site);
+            color: var(--text-main);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Layout Structure */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styling */
+        aside {
+            width: 280px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 32px 24px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+            transition: var(--transition);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 48px;
+            padding-left: 8px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-indigo));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 800;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: white;
+        }
+
+        nav {
+            flex: 1;
+        }
+
+        .nav-item {
+            list-style: none;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            margin-bottom: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background: var(--primary-blue);
+            color: white;
+            box-shadow: 0 8px 16px rgba(59, 130, 246, 0.2);
+        }
+
+        .nav-item.active:hover {
+            transform: none;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+            padding: 14px;
+            border-radius: var(--radius-md);
+            text-align: center;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: auto;
+        }
+
+        .logout-btn:hover {
+            background: #ef4444;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+            border-color: transparent;
+        }
+
+        /* Main Content */
+        main {
+            flex: 1;
+            margin-left: 280px;
+            padding: 40px 60px;
+            max-width: 1600px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .header-title h1 {
+            font-size: 34px;
+            font-weight: 800;
+            letter-spacing: -1.2px;
+            margin-bottom: 6px;
+            background: linear-gradient(to right, #fff, var(--text-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-title p {
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 15px;
+        }
+
+        /* Stat Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .card {
+            background: var(--card-glass);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-soft);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-float);
+            transform: translateY(-4px);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-card {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-info h3 {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        .stat-info .value {
+            font-size: 30px;
+            font-weight: 800;
+            color: white;
+        }
+
+        /* Activity Sections */
+        .dashboard-main-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .section-header h2 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        /* Charts */
+        .chart-container {
+            height: 250px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            padding: 20px 0;
+            position: relative;
+        }
+
+        .bar-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            gap: 12px;
+        }
+
+        .bar {
+            width: 36px;
+            background: linear-gradient(to top, var(--primary-blue), var(--secondary-indigo));
+            border-radius: 8px 8px 2px 2px;
+            transition: height 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .bar:hover {
+            filter: brightness(1.2);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .bar::after {
+            content: attr(data-value);
+            position: absolute;
+            top: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            font-weight: 800;
+            color: white;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .bar:hover::after {
+            opacity: 1;
+        }
+
+        .chart-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        /* Activity Log */
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 18px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .activity-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 4px;
+            margin-top: 5px;
+            flex-shrink: 0;
+        }
+
+        .activity-content h4 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 3px;
+            color: #fff;
+        }
+
+        .activity-content p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .activity-time {
+            margin-left: auto;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4px 8px;
+            border-radius: 6px;
+            align-self: flex-start;
+        }
+
+        /* Table Components */
+        .table-controls {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 14px 24px;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.03);
+            color: white;
+            font-size: 15px;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-blue);
+            background: rgba(255, 255, 255, 0.05);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px 20px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-secondary);
+            font-weight: 800;
+        }
+
+        td {
+            padding: 18px 20px;
+            font-size: 15px;
+            background: rgba(255, 255, 255, 0.02);
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        td:first-child {
+            border-left: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 12px 0 0 12px;
+        }
+
+        td:last-child {
+            border-right: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 0 12px 12px 0;
+        }
+
+        .badge {
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-new { background: rgba(59, 130, 246, 0.15); color: var(--primary-blue); }
+        .badge-followup { background: rgba(129, 140, 248, 0.15); color: var(--secondary-indigo); }
+        .badge-closed { background: rgba(45, 212, 191, 0.15); color: var(--secondary-teal); }
+
+        .btn-action {
+            background: var(--primary-blue);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            background: var(--primary-blue-hover);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Insight Hub Extras */
+        .upload-zone {
+            border: 2px dashed rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            padding: 60px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background: rgba(255, 255, 255, 0.02);
+            margin-bottom: 32px;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--primary-blue);
+            background: rgba(59, 130, 246, 0.05);
+            transform: scale(1.01);
+        }
+
+        /* Automation Flow Design */
+        .automation-flow {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            padding: 30px 0;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .node {
+            width: 100%;
+            max-width: 400px;
+            padding: 20px 24px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            text-align: left;
+            position: relative;
+            z-index: 2;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .node-icon {
+            margin: 0;
+            width: 44px;
+            height: 44px;
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary-blue);
+            font-size: 20px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .node-line {
+            width: 2px;
+            height: 30px;
+            background: linear-gradient(to bottom, var(--primary-blue), transparent);
+            margin: -10px 0;
+            position: relative;
+            left: 22px;
+            z-index: 0;
+        }
+
+        /* Special Effects */
+        .pulse {
+            animation: pulse-ring 2s infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); }
+            70% { box-shadow: 0 0 0 20px rgba(59, 130, 246, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+        }
+
+        .view-content {
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: -100px;
+            right: 24px;
+            background: white;
+            color: var(--deep-navy);
+            padding: 16px 28px;
+            border-radius: 12px;
+            font-weight: 700;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            transition: var(--transition);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 6px solid var(--primary-blue);
+        }
+
+        .toast.show {
+            bottom: 24px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal {
+            background: var(--sidebar-bg);
+            width: 90%;
+            max-width: 500px;
+            padding: 40px;
+            border-radius: var(--radius-xl);
+            animation: fadeIn 0.3s ease-out;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            color: white;
+        }
+
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .dashboard-main-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 850px) {
+            aside { transform: translateX(-100%); }
+            main { margin-left: 0; padding: 30px 20px; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .header-title h1 { font-size: 28px; }
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside id="sidebar">
+            <div class="logo-container">
+                <div class="logo-icon">P</div>
+                <div class="logo-text">LeadPulse <span style="color: var(--primary-blue);">AI</span></div>
+            </div>
+
+            <nav>
+                <div class="nav-item active" data-view="dashboard">
+                    <span>⚡</span> Dashboard
+                </div>
+                <div class="nav-item" data-view="leads">
+                    <span>👥</span> Lead Pipeline
+                </div>
+                <div class="nav-item" data-view="documents">
+                    <span>📂</span> Document Hub
+                </div>
+                <div class="nav-item" data-view="automation">
+                    <span>⚙️</span> Workflows
+                </div>
+            </nav>
+
+            <button class="logout-btn">Log Out</button>
+        </aside>
+
+        <!-- Main Content -->
+        <main>
+            <header>
+                <div class="header-title">
+                    <h1 id="view-title">Command Center</h1>
+                    <p id="view-subtitle">Status: Online. AI modules operational.</p>
+                </div>
+                <div class="profile-badge">
+                    <div style="width:40px; height:40px; border-radius:50%; background: var(--primary-blue); display:flex; align-items:center; justify-content:center; overflow:hidden; font-weight:800; border:2px solid rgba(255,255,255,0.2);">
+                        SJ
+                    </div>
+                    <div>
+                        <div style="font-weight:700; font-size:14px; color:white;">Sarah Jenkins</div>
+                        <div style="font-size:11px; color:var(--text-secondary); text-transform:uppercase; letter-spacing:1px;">Sales Director</div>
+                    </div>
+                </div>
+            </header>
+
+            <div id="view-container" class="view-content">
+                <!-- Content will be injected here by JS -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast UI -->
+    <div id="toast" class="toast">
+        <span id="toast-icon">✨</span>
+        <span id="toast-message">Action processed successfully!</span>
+    </div>
+
+    <!-- Processing Overlay -->
+    <div id="modal-overlay" class="modal-overlay">
+        <div class="modal" id="processing-modal" style="max-width: 600px;">
+            <div id="modal-content-area">
+                <!-- Dynamic Content Injected Here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Lead Modal -->
+    <div id="add-lead-overlay" class="modal-overlay">
+        <div class="modal" style="text-align: left; max-width: 450px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 24px;">
+                <h3 style="font-size: 20px; font-weight: 800; color: white;">Add New Lead</h3>
+                <button onclick="closeAddLeadModal()" style="background:none; border:none; color:var(--text-secondary); cursor:pointer; font-size: 20px;">&times;</button>
+            </div>
+            <form id="add-lead-form">
+                <div style="margin-bottom: 20px;">
+                    <label style="display:block; font-size:12px; text-transform:uppercase; color:var(--text-secondary); margin-bottom:8px; font-weight:700;">Full Name</label>
+                    <input type="text" id="lead-name" class="search-input" style="width:100%;" placeholder="e.g. Alex Rivera" required>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label style="display:block; font-size:12px; text-transform:uppercase; color:var(--text-secondary); margin-bottom:8px; font-weight:700;">Lead Source</label>
+                    <input type="text" id="lead-source" class="search-input" style="width:100%;" placeholder="e.g. LinkedIn, Referral" required>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label style="display:block; font-size:12px; text-transform:uppercase; color:var(--text-secondary); margin-bottom:8px; font-weight:700;">Email Address</label>
+                    <input type="email" id="lead-email" class="search-input" style="width:100%;" placeholder="alex@techcorp.io" required>
+                </div>
+                <button type="submit" class="btn-action" style="width:100%; padding: 14px;">Create Lead Record</button>
+            </form>
+        </div>
+    </div>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <script>
+        /**
+         * State Management & Configuration
+         */
+        const STATE = {
+            activeView: 'dashboard',
+            leads: JSON.parse(localStorage.getItem('LP_LEADS')) || [],
+            history: JSON.parse(localStorage.getItem('LP_HISTORY')) || [],
+            insights: JSON.parse(localStorage.getItem('LP_INSIGHTS')) || null
+        };
+
+        const saveState = () => {
+            localStorage.setItem('LP_LEADS', JSON.stringify(STATE.leads));
+            localStorage.setItem('LP_HISTORY', JSON.stringify(STATE.history));
+            localStorage.setItem('LP_INSIGHTS', JSON.stringify(STATE.insights));
+        };
+
+        /**
+         * UI Rendering Logic
+         */
+        const VIEWS = {
+            dashboard: () => `
+                <div class="stats-grid">
+                    <div class="card stat-card">
+                        <div class="stat-icon" style="background: rgba(59, 130, 246, 0.1); color: var(--primary-blue);">📋</div>
+                        <div class="stat-info">
+                            <h3>Total Leads</h3>
+                            <div class="value" id="dash-total-leads">${STATE.leads.length}</div>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-icon" style="background: rgba(45, 212, 191, 0.1); color: var(--secondary-teal);">📑</div>
+                        <div class="stat-info">
+                            <h3>Docs Processed</h3>
+                            <div class="value">0</div>
+                        </div>
+                    </div>
+                    <div class="card stat-card" style="cursor: pointer; background: linear-gradient(135deg, var(--primary-blue), var(--secondary-indigo)); border: none;" onclick="openAddLeadModal()">
+                        <div class="stat-icon" style="background: rgba(255, 255, 255, 0.2); color: white;">➕</div>
+                        <div class="stat-info">
+                            <h3 style="color: rgba(255, 255, 255, 0.8);">Quick Action</h3>
+                            <div class="value" style="font-size: 20px;">Add New Lead</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-main-grid">
+                    <div class="card">
+                        <div class="section-header">
+                            <h2>Weekly Lead Volume</h2>
+                            <div style="font-size: 13px; font-weight: 700; color: var(--primary-blue);">Lead acquisition tracking</div>
+                        </div>
+                        <div class="chart-container" id="bar-chart"></div>
+                    </div>
+                    <div class="card">
+                        <div class="section-header">
+                            <h2>Recent Activity</h2>
+                        </div>
+                        <div class="activity-list">
+                            ${STATE.history.length > 0 ? STATE.history.map(item => `
+                                <div class="activity-item">
+                                    <div class="activity-dot" style="background: ${item.type};"></div>
+                                    <div class="activity-content">
+                                        <h4>${item.action}</h4>
+                                        <p>Processed by PulseAI Core</p>
+                                    </div>
+                                    <div class="activity-time">${item.time}</div>
+                                </div>
+                            `).join('') : '<div style="text-align:center; padding: 40px 0; color: var(--text-secondary);">No recent activity. Start adding leads!</div>'}
+                        </div>
+                    </div>
+                </div>
+            `,
+            leads: () => `
+                <div class="card">
+                    <div class="table-controls">
+                        <input type="text" placeholder="Search leads by name, source or email..." class="search-input" id="lead-search">
+                        <div style="display:flex; gap: 12px;">
+                            <button class="btn-action" style="padding: 12px 24px; background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2);" onclick="clearLeads()">Clear All</button>
+                            <button class="btn-action" style="padding: 12px 24px;" onclick="openAddLeadModal()">+ Add Lead</button>
+                        </div>
+                    </div>
+                    ${STATE.leads.length > 0 ? `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Lead Name</th>
+                                <th>Lead Source</th>
+                                <th>Lead Score</th>
+                                <th>Status</th>
+                                <th style="text-align:right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leads-table-body">
+                            ${STATE.leads.map(lead => `
+                                <tr>
+                                    <td>
+                                        <div style="font-weight:700;">${lead.name}</div>
+                                        <div style="font-size:12px; color:var(--text-secondary);">${lead.email}</div>
+                                    </td>
+                                    <td>${lead.company}</td>
+                                    <td>
+                                        <div style="display:flex; align-items:center; gap:8px;">
+                                            <div style="width:100px; height:4px; background:rgba(255,255,255,0.05); border-radius:2px;">
+                                                <div style="width:${lead.score}%; height:100%; background:var(--secondary-teal); border-radius:2px;"></div>
+                                            </div>
+                                            <span style="font-weight:700;">${lead.score}/100</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-${lead.status.toLowerCase().replace('-', '').replace(' ✨', 'automated')}">${lead.status}</span>
+                                    </td>
+                                    <td style="text-align:right;">
+                                        <div style="display:flex; gap:8px; justify-content:flex-end;">
+                                            <button class="btn-action" onclick="generateFollowup(${lead.id})">AI Follow-up</button>
+                                            <button class="btn-action" style="background:#ef4444; padding: 10px;" onclick="removeLead(${lead.id})">🗑️</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    ` : `
+                    <div style="text-align:center; padding: 100px 40px;">
+                        <div style="font-size: 64px; margin-bottom: 24px;">📭</div>
+                        <h3 style="font-size: 24px; margin-bottom: 12px;">No leads yet</h3>
+                        <p style="color: var(--text-secondary); max-width: 400px; margin: 0 auto 32px;">Start by manually adding a lead or connecting your CRM. PulseAI is ready to automate your pipeline.</p>
+                        <button class="btn-action" onclick="openAddLeadModal()">Add Your First Lead</button>
+                    </div>
+                    `}
+                </div>
+            `,
+            documents: () => `
+                <div class="card">
+                    <div class="section-header">
+                        <h2>Document Insight Hub</h2>
+                    </div>
+                    <div class="upload-zone" id="upload-zone">
+                        <div style="font-size: 48px; margin-bottom: 20px;">☁️</div>
+                        <h3 style="margin-bottom: 8px;">Upload Sales Prospectus</h3>
+                        <p style="color:var(--text-secondary);">Drag and drop PDF or DOCX files here for instant AI analysis.</p>
+                    </div>
+                    
+                    <div id="insight-display" class="insight-result" style="${STATE.insights ? 'display:block' : ''}">
+                        <div class="stats-grid">
+                            <div class="card" style="background:rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+                                <h4 style="margin-bottom:12px; font-size:14px; text-transform:uppercase; color:var(--text-secondary);">Executive Summary</h4>
+                                <p style="font-size:14px; line-height:1.6; color:white;">${STATE.insights ? STATE.insights.summary : 'Upload a document to see AI-generated summary.'}</p>
+                            </div>
+                            <div class="card" style="background:rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+                                <h4 style="margin-bottom:12px; font-size:14px; text-transform:uppercase; color:var(--text-secondary);">Key Actions</h4>
+                                <ul style="font-size:14px; list-style:none; padding:0; color:white;">
+                                    ${STATE.insights ? STATE.insights.actions.map(a => `<li style="margin-bottom:8px;">✅ ${a}</li>`).join('') : ''}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `,
+            automation: () => `
+                <div style="display:grid; grid-template-columns: 1fr 350px; gap:24px;">
+                    <div class="card" style="padding:40px;">
+                        <div class="section-header">
+                            <h2>Sales Follow-up Workflow</h2>
+                            <button class="btn-action ${STATE.leads.length === 0 ? 'opacity-50 cursor-not-allowed' : ''}" onclick="runAutomation()" ${STATE.leads.length === 0 ? 'disabled' : ''}>Run Workflow</button>
+                        </div>
+                        <div class="automation-flow" id="automation-flow">
+                            <div class="node" id="node-1">
+                                <div class="node-icon">🔔</div>
+                                <div style="flex:1;">
+                                    <div style="font-weight:800; font-size:15px; color:white;">Trigger</div>
+                                    <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">New Lead Created</div>
+                                </div>
+                                <div class="node-line"></div>
+                            </div>
+                            <div class="node" id="node-2" style="border-color: var(--primary-blue); background: rgba(59, 130, 246, 0.05);">
+                                <div class="node-icon" style="background:var(--primary-blue); color:white;">🧠</div>
+                                <div style="flex:1;">
+                                    <div style="font-weight:800; font-size:15px; color:white;">PulseAI Core</div>
+                                    <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Advanced Content Synthesis</div>
+                                </div>
+                                <div class="node-line"></div>
+                            </div>
+                            <div class="node" id="node-3">
+                                <div class="node-icon">📧</div>
+                                <div style="flex:1;">
+                                    <div style="font-weight:800; font-size:15px; color:white;">Send Action</div>
+                                    <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Gmail OAuth2 Delivery</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 style="font-size:18px; margin-bottom:16px;">Workflow Settings</h3>
+                        
+                        <div style="margin-bottom:20px; padding-bottom:20px; border-bottom:1px solid rgba(255,255,255,0.05);">
+                            <label style="display:block; font-size:11px; text-transform:uppercase; color:var(--text-secondary); margin-bottom:8px; font-weight:700;">Gmail Authentication</label>
+                            <input type="text" id="smtp-user" class="search-input" style="width:100%; margin-bottom:12px;" placeholder="jamilthebeast89@gmail.com" value="${localStorage.getItem('LP_SMTP_USER') || ''}">
+                            <input type="password" id="smtp-pass" class="search-input" style="width:100%; margin-bottom:12px;" placeholder="App Password (16 chars)" value="${localStorage.getItem('LP_SMTP_PASS') || ''}">
+                            
+                            <label style="display:block; font-size:11px; text-transform:uppercase; color:var(--text-secondary); margin-bottom:8px; font-weight:700;">Notification Recipient (Your Inbox)</label>
+                            <input type="text" id="smtp-recipient" class="search-input" style="width:100%;" placeholder="jamilthebeast89@gmail.com" value="${localStorage.getItem('LP_SMTP_RECIPIENT') || ''}">
+
+                            <div style="margin-top:16px; padding:12px; background:rgba(59, 130, 246, 0.1); border-radius:8px; border:1px solid rgba(59, 130, 246, 0.2);">
+                                <div style="font-size:11px; color:white; font-weight:700; margin-bottom:4px;">💡 Critical Setup:</div>
+                                <ol style="font-size:10px; color:var(--text-secondary); margin-left:14px; line-height:1.4;">
+                                    <li>Use <strong>App Passwords</strong> in Google Account settings.</li>
+                                    <li>Check your <strong>Spam</strong> folder for the test email.</li>
+                                    <li>Ensure "Notification Recipient" is where you want to receive leads.</li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <div style="margin-bottom:20px;">
+                            <label style="display:block; font-size:11px; text-transform:uppercase; color:var(--text-secondary); margin-bottom:8px; font-weight:700;">n8n Webhook (Optional)</label>
+                            <input type="text" id="n8n-webhook-url" class="search-input" style="width:100%;" placeholder="https://..." value="${localStorage.getItem('LP_N8N_WEBHOOK') || ''}">
+                        </div>
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                            <button class="btn-action" style="width:100%;" onclick="saveWorkflowConfig()">Save Config</button>
+                            <button class="btn-action" style="width:100%; background:rgba(255,255,255,0.1); color:white;" onclick="testSMTP()">Test Connection</button>
+                        </div>
+                        
+                        <div style="margin-top:24px; padding-top:24px; border-top:1px solid rgba(255,255,255,0.05);">
+                            <div style="font-size:12px; color:white; font-weight:700;">Integration Status</div>
+                            <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <div style="width:8px; height:8px; border-radius:50%; background:${localStorage.getItem('LP_SMTP_PASS') ? '#2dd4bf' : 'var(--text-secondary)'};"></div>
+                                    <div style="font-size:11px; color:var(--text-secondary);">${localStorage.getItem('LP_SMTP_PASS') ? 'Gmail SMTP: Authenticated' : 'Gmail SMTP: Locked'}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `
+        };
+
+        const renderView = (viewName) => {
+            const container = document.getElementById('view-container');
+            const title = document.getElementById('view-title');
+            
+            // Set Titles
+            const titles = {
+                dashboard: 'Command Center',
+                leads: 'Lead Pipeline',
+                documents: 'Document Hub',
+                automation: 'Workflow Orchestrator'
+            };
+            title.textContent = titles[viewName];
+            
+            // Inject Content
+            container.innerHTML = VIEWS[viewName]();
+            
+            // Post-render additions
+            if (viewName === 'dashboard') initBarChart();
+            if (viewName === 'documents') initUploadLogic();
+            if (viewName === 'leads') initSearchLogic();
+        };
+
+        /**
+         * Navigation Handler
+         */
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+                STATE.activeView = item.dataset.view;
+                renderView(STATE.activeView);
+            });
+        });
+
+        /**
+         * Chart Component (Manual SVG/CSS)
+         */
+        const initBarChart = () => {
+            const chart = document.getElementById('bar-chart');
+            if (!chart) return;
+
+            const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            const data = [65, 45, 90, 80, 55, 30, 40];
+
+            chart.innerHTML = days.map((day, i) => `
+                <div class="bar-wrapper">
+                    <div class="bar" style="height: 0%" data-value="${data[i]}" id="bar-${i}"></div>
+                    <div class="chart-label">${day}</div>
+                </div>
+            `).join('');
+
+            // Animate after render
+            setTimeout(() => {
+                data.forEach((val, i) => {
+                    const bar = document.getElementById(`bar-${i}`);
+                    if (bar) bar.style.height = (val * 2) + 'px';
+                });
+            }, 100);
+        };
+
+        /**
+         * Lead Search Logic
+         */
+        const initSearchLogic = () => {
+            const search = document.getElementById('lead-search');
+            if (!search) return;
+            
+            search.addEventListener('input', (e) => {
+                const term = e.target.value.toLowerCase();
+                const filtered = STATE.leads.filter(l => 
+                    l.name.toLowerCase().includes(term) || 
+                    l.company.toLowerCase().includes(term) ||
+                    l.email.toLowerCase().includes(term)
+                );
+                
+                const tableBody = document.getElementById('leads-table-body');
+                tableBody.innerHTML = filtered.map(lead => `
+                    <tr>
+                        <td>
+                            <div style="font-weight:700;">${lead.name}</div>
+                            <div style="font-size:12px; color:var(--text-secondary);">${lead.email}</div>
+                        </td>
+                        <td>${lead.company}</td>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <div style="width:100px; height:4px; background:rgba(255,255,255,0.05); border-radius:2px;">
+                                    <div style="width:${lead.score}%; height:100%; background:var(--secondary-teal); border-radius:2px;"></div>
+                                </div>
+                                <span style="font-weight:700;">${lead.score}/100</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge badge-${lead.status.toLowerCase().replace('-', '').replace(' ✨', 'automated')}">${lead.status}</span>
+                        </td>
+                        <td style="text-align:right;">
+                            <div style="display:flex; gap:8px; justify-content:flex-end;">
+                                <button class="btn-action" onclick="generateFollowup(${lead.id})">AI Follow-up</button>
+                                <button class="btn-action" style="background:#ef4444; padding: 10px;" onclick="removeLead(${lead.id})">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            });
+        };
+
+        /**
+         * Action Handlers
+         */
+        /**
+         * Lead Management Handlers
+         */
+        window.removeLead = (id) => {
+            const index = STATE.leads.findIndex(l => l.id === id);
+            if (index !== -1) {
+                const leadName = STATE.leads[index].name;
+                STATE.leads.splice(index, 1);
+                STATE.history.unshift({
+                    id: Date.now(),
+                    action: `Removed lead: ${leadName}`,
+                    time: 'Just now',
+                    type: '#ef4444'
+                });
+                saveState();
+                renderView(STATE.activeView);
+                showToast('🗑️ Lead record deleted.');
+            }
+        };
+
+        window.clearLeads = () => {
+            if (STATE.leads.length === 0) return;
+            if (confirm('Are you sure you want to clear the entire pipeline? This cannot be undone.')) {
+                STATE.leads = [];
+                STATE.history.unshift({
+                    id: Date.now(),
+                    action: `Cleared entire lead pipeline`,
+                    time: 'Just now',
+                    type: '#ef4444'
+                });
+                saveState();
+                renderView(STATE.activeView);
+                showToast('💥 Pipeline cleared successfully.');
+            }
+        };
+
+        window.openAddLeadModal = () => {
+            document.getElementById('add-lead-overlay').style.display = 'flex';
+        };
+
+        window.closeAddLeadModal = () => {
+            document.getElementById('add-lead-overlay').style.display = 'none';
+        };
+
+        document.getElementById('add-lead-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('lead-name').value;
+            const source = document.getElementById('lead-source').value;
+            const email = document.getElementById('lead-email').value;
+
+            const newLead = {
+                id: Date.now(),
+                name,
+                company: source, // Using source as the second column
+                email,
+                status: 'New',
+                score: Math.floor(Math.random() * 40) + 50 // Scores between 50-90
+            };
+
+            STATE.leads.unshift(newLead);
+            STATE.history.unshift({
+                id: Date.now(),
+                action: `Added new lead: ${name}`,
+                time: 'Just now',
+                type: '#3b82f6'
+            });
+
+            saveState();
+            closeAddLeadModal();
+            e.target.reset();
+            renderView(STATE.activeView);
+            showToast('✨ Lead successfully added to pipeline!');
+        });
+
+        window.runAutomation = () => {
+            const pendingLeads = STATE.leads.filter(l => l.status === 'New');
+            if (pendingLeads.length === 0) {
+                showToast('❌ No pending leads to process.');
+                return;
+            }
+
+            // Visual feedback on nodes
+            const nodes = ['node-1', 'node-2', 'node-3'];
+            let current = 0;
+
+            showModal('Initializing Workflow...', '<p id="modal-detail">Allocating GPU resources for LeadPulse AI processing.</p>');
+
+            const processNode = () => {
+                if (current < nodes.length) {
+                    const nodeId = nodes[current];
+                    const node = document.getElementById(nodeId);
+                    if (node) {
+                        node.style.borderColor = 'var(--primary-blue)';
+                        node.style.boxShadow = '0 0 20px rgba(59, 130, 246, 0.2)';
+                        node.classList.add('pulse');
+                    }
+                    
+                    const statuses = [
+                        'Gathering lead metadata...',
+                        'Synthesizing personalized insights...',
+                        'Finalizing workflow outputs...'
+                    ];
+                    const statusEl = document.getElementById('modal-status');
+                    if (statusEl) statusEl.textContent = statuses[current];
+
+                    setTimeout(() => {
+                        if (node) {
+                            node.classList.remove('pulse');
+                            node.style.background = 'rgba(45, 212, 191, 0.1)';
+                        }
+                        current++;
+                        processNode();
+                    }, 2000);
+                } else {
+                    // Completion logic
+                    STATE.leads.forEach(l => {
+                        if (l.status === 'New') l.status = 'Automated ✨';
+                    });
+                    STATE.history.unshift({
+                        id: Date.now(),
+                        action: `Successfully automated ${pendingLeads.length} leads`,
+                        time: 'Just now',
+                        type: '#2dd4bf'
+                    });
+                    saveState();
+                    hideModal();
+                    renderView('automation');
+                    fireConfetti();
+                    showToast('🚀 Automation complete! Pipeline updated.');
+                }
+            };
+
+            processNode();
+        };
+
+        window.generateFollowup = (id) => {
+            const lead = STATE.leads.find(l => l.id === id);
+            
+            // Hardcoded AI Generation Logic for the Demo
+            const templates = [
+                `Hi ${lead.name},\n\nI noticed your interest through your Lead Source and wanted to reach out. Based on your lead score of ${lead.score}/100, you're a high priority for our growth team.\n\nAre you available for a quick 10-minute sync this week?\n\nBest regards,\nJamil`,
+                `Hey ${lead.name},\n\nIt looks like there is a great opportunity based on your profile for some pipeline optimization. We've helped similar teams automate their process with LeadPulse AI.\n\nWould you be interested in a custom audit of your workflow?\n\nCheers,\nJamil`,
+                `Hello ${lead.name},\n\nI was reviewing our recent records and your profile stood out. I've drafted some initial thoughts on how we can improve your lead conversion rate.\n\nDo you have time for a brief call next Tuesday?\n\nBest,\nJamil`
+            ];
+            
+            const message = templates[Math.floor(Math.random() * templates.length)];
+            const subject = `Pipeline optimization for ${lead.name}`;
+
+            showModal('AI Synthesis Complete', `
+                <div style="text-align:left; color:white;">
+                    <div style="background:rgba(255,255,255,0.05); padding:20px; border-radius:12px; border:1px solid rgba(255,255,255,0.1); margin-bottom:24px;">
+                        <div style="font-size:11px; color:var(--text-secondary); text-transform:uppercase; margin-bottom:8px;">Generated Draft:</div>
+                        <div style="font-family:monospace; font-size:14px; white-space:pre-wrap; line-height:1.6;">${message}</div>
+                    </div>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                        <button class="btn-action" onclick="simulateSendLead(${id})">Send via AI Agent</button>
+                        <button class="btn-action" style="background:rgba(255,255,255,0.1); color:white;" onclick="hideModal()">Discard</button>
+                    </div>
+                </div>
+            `);
+        };
+
+        window.simulateSendLead = (id) => {
+            const lead = STATE.leads.find(l => l.id === id);
+            const smtpUser = localStorage.getItem('LP_SMTP_USER');
+            const smtpPass = localStorage.getItem('LP_SMTP_PASS');
+
+            if (!smtpUser || !smtpPass) {
+                showModal('SMTP Config Missing', `
+                    <div style="text-align:left; color:white;">
+                        <p style="margin-bottom:16px;">To send <strong>instant emails</strong> using Gmail SMTP, you need to provide your account credentials.</p>
+                        <ol style="margin-left:20px; line-height:1.6; color:var(--text-secondary); font-size:14px;">
+                            <li style="margin-bottom:8px;">Enter your Gmail address in Settings.</li>
+                            <li style="margin-bottom:8px;">Enter your <strong>App Password</strong> (not your regular password).</li>
+                            <li style="margin-bottom:8px;">Save the connection.</li>
+                        </ol>
+                        <button class="btn-action" style="width:100%; margin-top:20px;" onclick="renderView('automation'); hideModal();">Open SMTP Settings</button>
+                    </div>
+                `);
+                return;
+            }
+
+            showModal('Gmail Outbound...', `
+                <div style="text-align:center; padding: 20px;">
+                    <div class="pulse" style="width:60px; height:60px; background:var(--primary-blue); border-radius:50%; margin:0 auto 20px; display:flex; align-items:center; justify-content:center; color:white; font-size:24px;">📧</div>
+                    <div style="color:var(--text-secondary); font-size:14px;">Broadcasting to your inbox...</div>
+                </div>
+            `);
+
+            const recipient = localStorage.getItem('LP_SMTP_RECIPIENT') || smtpUser;
+
+            // Use SMTPJS to send via Gmail
+            Email.send({
+                Host: "smtp.gmail.com",
+                Username: smtpUser,
+                Password: smtpPass,
+                To: recipient,
+                From: smtpUser,
+                Subject: `[LeadPulse] New Lead Notification: ${lead.name}`,
+                Body: `
+                    <div style="font-family:sans-serif; color:#334155; line-height:1.6;">
+                        <h2 style="color:#3b82f6;">🚀 Lead Synthesis Complete</h2>
+                        <p>A new lead has been processed and and is ready for follow-up.</p>
+                        <div style="background:#f8fafc; padding:15px; border-radius:8px; border-left:4px solid #3b82f6;">
+                            <p><strong>Name:</strong> ${lead.name}</p>
+                            <p><strong>Email:</strong> ${lead.email}</p>
+                            <p><strong>Company/Source:</strong> ${lead.company}</p>
+                            <p><strong>Lead Score:</strong> <span style="color:#2dd4bf; font-weight:700;">${lead.score}/100</span></p>
+                        </div>
+                        <p style="font-size:12px; color:#64748b; margin-top:20px;">Sent via LeadPulse.AI Dashboard</p>
+                    </div>
+                `
+            }).then(message => {
+                if (message === "OK") {
+                    lead.status = 'Follow-up ✨';
+                    STATE.history.unshift({
+                        id: Date.now(),
+                        action: `SMTP: Email sent to ${lead.name}`,
+                        time: 'Just now',
+                        type: '#2dd4bf'
+                    });
+                    saveState();
+                    hideModal();
+                    showToast(`🚀 Success! Real email delivered via Gmail SMTP.`);
+                    renderView(STATE.activeView);
+                    fireConfetti();
+                } else {
+                    hideModal();
+                    alert("Gmail Error: " + message); // User can see the exact error from SMTPJS
+                }
+            }).catch(error => {
+                console.error(error);
+                hideModal();
+                showToast(`❌ Connection Failed.`);
+            });
+        };
+
+        window.testSMTP = () => {
+            const user = document.getElementById('smtp-user').value;
+            const pass = document.getElementById('smtp-pass').value;
+            
+            if(!user || !pass) {
+                showToast('❌ Enter user/pass first');
+                return;
+            }
+
+            showToast('⏳ Testing connection...');
+            
+            Email.send({
+                Host: "smtp.gmail.com",
+                Username: user,
+                Password: pass,
+                To: user,
+                From: user,
+                Subject: "LeadPulse SMTP Test",
+                Body: "This is a test to verify your Gmail SMTP settings are correct."
+            }).then(msg => {
+                if(msg === "OK") {
+                    showToast('✅ Connection Successful!');
+                    fireConfetti();
+                } else {
+                    alert("Test Failed: " + msg);
+                }
+            });
+        };
+
+        window.saveWorkflowConfig = () => {
+            const user = document.getElementById('smtp-user').value;
+            const pass = document.getElementById('smtp-pass').value;
+            const recipient = document.getElementById('smtp-recipient').value;
+            const n8n = document.getElementById('n8n-webhook-url').value;
+
+            localStorage.setItem('LP_SMTP_USER', user);
+            localStorage.setItem('LP_SMTP_PASS', pass);
+            localStorage.setItem('LP_SMTP_RECIPIENT', recipient);
+            localStorage.setItem('LP_N8N_WEBHOOK', n8n);
+
+            showToast('🔗 SMTP Pipeline Ready!');
+            renderView('automation');
+        };
+
+        const initUploadLogic = () => {
+            const zone = document.getElementById('upload-zone');
+            if (!zone) return;
+
+            zone.addEventListener('click', () => {
+                showModal('Analyzing Document...', '<p id="modal-detail">LeadPulse AI is scanning the sales prospectus for intent and blockers.</p>');
+                
+                setTimeout(() => {
+                    STATE.insights = {
+                        summary: "The prospectus indicates a high-value expansion project slated for Q3. The client is prioritizing scalable infrastructure and data security above initial cost. Budget appears flexible.",
+                        actions: [
+                            "Schedule technical demo focusing on encryption",
+                            "Send case study for 'Nexus Tech' transition",
+                            "Draft proposal for 'Core Expansion' package"
+                        ]
+                    };
+                    saveState();
+                    hideModal();
+                    renderView('documents');
+                    fireConfetti();
+                }, 3000);
+            });
+        };
+
+        /**
+         * Feedback System (Toast & Modals)
+         */
+        const showToast = (msg) => {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 4000);
+        };
+
+        const showModal = (status, contentHTML) => {
+            const overlay = document.getElementById('modal-overlay');
+            const contentArea = document.getElementById('modal-content-area');
+            
+            contentArea.innerHTML = `
+                <div style="text-align:center;">
+                    <h3 id="modal-status" style="font-size:24px; font-weight:800; margin-bottom:12px; color:white;">${status}</h3>
+                    <div id="modal-detail">${contentHTML}</div>
+                </div>
+            `;
+            
+            overlay.style.display = 'flex';
+        };
+
+        const hideModal = () => {
+            document.getElementById('modal-overlay').style.display = 'none';
+        };
+
+        /**
+         * Confetti Component
+         */
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function fireConfetti() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            for(let i = 0; i < 150; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: -10,
+                    size: Math.random() * 8 + 4,
+                    color: i % 2 === 0 ? '#3b82f6' : i % 2 === 1 ? '#2dd4bf' : '#818cf8',
+                    speed: Math.random() * 5 + 2,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: Math.random() * 10 - 5
+                });
+            }
+            animateConfetti();
+        }
+
+        function animateConfetti() {
+            if (particles.length === 0) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                p.y += p.speed;
+                p.rotation += p.rotationSpeed;
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rotation * Math.PI / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size);
+                ctx.restore();
+                if(p.y > canvas.height) particles.splice(i, 1);
+            });
+            requestAnimationFrame(animateConfetti);
+        }
+
+        /**
+         * Initialize App
+         */
+        renderView('dashboard');
+    </script>
+</body>
+</html>
